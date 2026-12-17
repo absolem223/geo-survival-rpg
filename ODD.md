@@ -28,6 +28,11 @@ Todo ítem de diseño o técnico se clasifica explícitamente en una de cinco ca
 - `[Dirección de diseño confirmada]` **RPG de supervivencia geolocalizado híbrido y persistente** ambientado en **La Plata, Argentina** (identidad geográfica y cultural real, no reemplazada por un mapa genérico).
 - `[Dirección de diseño confirmada]` **Conexión de dos mundos:** combina supervivencia virtual sobre geografía real con actividades, hábitos y desarrollo personal del mundo real, acompañados por un avatar/compañero persistente.
 - `[Dirección de diseño confirmada]` **Principio ético:** estimular y acompañar sin castigar, humillar ni depender de vigilancia invasiva sobre el jugador.
+- `[Dirección de diseño confirmada]` **Interacción manos libres y seguridad vial:** la exploración normal busca mínima interacción de pantalla mediante comandos de voz breves por auriculares con el compañero; el combate táctico detallado ocurre estando detenido de forma segura.
+- `[Dirección de diseño confirmada]` **Combate táctico cooperativo por turnos:** soporte para encuentros en solitario y en escuadra (cada jugador controla su propio avatar, posicionamiento táctico, puntos débiles de jefes y arquetipos flexibles con especialización primaria/secundaria).
+- `[Mecánica propuesta]` **Exploración con perspectiva por capas y nubes:** vista aérea con nubes en zoom lejano que revelan la ciudad al acercarse, reforzando la niebla de guerra sin permitir que el zoom revele ubicaciones no descubiertas por proximidad.
+- `[Dirección de diseño confirmada]` **Refugios híbridos y defensa justa:** refugio principal individual, bases comunitarias y puestos de avanzada (ocupando edificios elegibles o construyendo en zonas habilitadas, respetando `protected_zone`); en el alcance inicial solo hay ataques zombie (sin raids PvP) con defensa online/offline y autonomía del compañero.
+- `[Dirección de diseño confirmada]` **Equidad con la vida real (*fairness*):** el compañero gestiona sus necesidades básicas autónomamente si hay recursos en el refugio, nunca muere ni pierde su vínculo por inactividad, y ninguno de los tres niveles de dificultad propuestos (*Sobreviviente*, *Sobreviviente Experimentado*, *Último Sobreviviente*) castiga ausencias prolongadas con pérdidas irreversibles.
 
 ---
 

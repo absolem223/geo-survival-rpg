@@ -14,6 +14,8 @@
 - Pulido visual en `TopHud`, `BottomNav` y `MapControls` (insignia de estado GPS, contraste, tamaños legibles y sombras pixel).
 - Informe técnico en `docs/TASK02_REPORT.md` y capturas del emulador en `docs/screenshots/mobile/`.
 - Visión de producto y diseño del juego ("Érase una vez en La Plata") en `ODD.md` y `docs/GAME_DESIGN.md` (solo documentación).
+- Ampliación de diseño en `ODD.md` y `docs/GAME_DESIGN.md`: avatar controlado por voz manos libres, combate táctico cooperativo por turnos con arquetipos flexibles y exploración con capa de nubes (solo documentación).
+- Ampliación de diseño en `ODD.md` y `docs/GAME_DESIGN.md`: modelo híbrido de refugios, economía mixta de recursos, defensa online/offline sin raids PvP iniciales, autonomía y necesidades del compañero, tres niveles de dificultad y principio global de equidad con la vida real (solo documentación).
 
 ## 0.1.0 — TASK 01: prototipo del mundo de La Plata
 
