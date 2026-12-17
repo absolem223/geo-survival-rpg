@@ -23,6 +23,13 @@ module.exports = {
       to: { path: '^(modules|apps)/' },
     },
     {
+      name: 'mobile-is-a-client',
+      comment: 'La app móvil solo habla con el servidor por HTTP: usa contracts y map-style, nunca módulos del servidor.',
+      severity: 'error',
+      from: { path: '^apps/mobile/' },
+      to: { path: '^(modules|apps/server|packages/(kernel|testing))/' },
+    },
+    {
       name: 'no-circular',
       severity: 'error',
       from: {},
@@ -33,7 +40,7 @@ module.exports = {
     doNotFollow: { path: 'node_modules' },
     tsPreCompilationDeps: true,
     tsConfig: { fileName: 'tsconfig.base.json' },
-    exclude: { path: '(node_modules|dist)' },
+    exclude: { path: '(node_modules|dist|apps/mobile/android)' },
     combinedDependencies: true,
   },
 };

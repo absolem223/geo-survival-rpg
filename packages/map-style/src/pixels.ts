@@ -129,14 +129,76 @@ export function brickTexture(base: string, mortar: string, scale = 4): PixelImag
   return rasterize(rows.map((r) => [...r].map((c) => (c === 'm' ? mortar : base))), scale);
 }
 
+/** Chapa acanalada oxidada (techos bajos): franjas con manchas de óxido. */
+export function corrugatedTexture(scale = 4): PixelImage {
+  const rnd = mulberry32(71);
+  const rows = Array.from({ length: 8 }, (_, y) =>
+    Array.from({ length: 8 }, (_, x) => {
+      const r = rnd();
+      if (r < 0.12) return palette.rustDark;
+      if (r < 0.2) return palette.concreteDark;
+      return x % 2 === 0 ? palette.rust : y % 4 === 0 ? palette.rustDark : palette.rustLight;
+    }),
+  );
+  return rasterize(rows, scale);
+}
+
+/** Copa de árbol vista desde arriba (12×12), con sombra; `variant` cambia forma y tono. */
+const TREES: Record<'a' | 'b' | 'bush', string[]> = {
+  a: ['....LLLL....', '..LLLLLLLL..', '.LLlLLLLLLL.', '.LlllLLLDLL.', 'LLllLLLLLDLL', 'LLLLLLLDLLLL', 'LLLLLLLLLDLL', '.LLLDLLLLDL.', '.LLLLLDDLLL.', '..LLLLLLLL..', '....LttL....', '.....tt.....'],
+  b: ['.....LL.....', '...LLLLLL...', '..LlLLLLDL..', '.LlLLLDLLLL.', '.LLLLLLLLDL.', 'LLlLLLDLLLLL', 'LLLLLLLLDLLL', '.LLDLLLLLLL.', '..LLLLDLLL..', '...LLLLLL...', '.....tt.....', '.....tt.....'],
+  bush: ['............', '............', '............', '...LLfLL....', '..LlLLLLL...', '.LlLLLfLLL..', '.LLLLLLLDL..', '.LLfLLLDLL..', '..LLDLLLL...', '...LLLLL....', '............', '............'],
+};
+const TREE_INK: Record<string, string> = { L: palette.leaf, l: palette.leafLight, D: palette.leafDark, t: palette.trunk, f: palette.flower };
+
+export function treeSprite(variant: keyof typeof TREES, scale = 3): PixelImage {
+  return rasterize(TREES[variant].map((row) => [...row].map((ch) => TREE_INK[ch] ?? null)), scale);
+}
+
+/** Todas las imágenes del estilo base (rellenos y decoración). El admin y la app las registran por id. */
 export const TEXTURES = {
-  'tex-ground': () => noiseTexture(palette.ground, [{ color: palette.blockEdge, p: 0.12 }, { color: palette.block, p: 0.1 }], 11),
+  'tex-ground': () =>
+    noiseTexture(palette.ground, [{ color: palette.blockEdge, p: 0.12 }, { color: palette.parkDark, p: 0.12 }, { color: palette.block, p: 0.08 }], 11),
   'tex-park': () => noiseTexture(palette.park, [{ color: palette.moss, p: 0.14 }, { color: palette.parkDark, p: 0.16 }], 23),
   'tex-wood': () => noiseTexture(palette.wood, [{ color: palette.parkDark, p: 0.3 }, { color: palette.park, p: 0.1 }], 37),
   'tex-grass': () => noiseTexture(palette.grass, [{ color: palette.moss, p: 0.12 }, { color: palette.park, p: 0.12 }], 41),
   'tex-water': () => noiseTexture(palette.water, [{ color: palette.waterLight, p: 0.08 }], 53),
   'tex-building': () => brickTexture(palette.building, palette.buildingEdge),
   'tex-landmark': () => brickTexture(palette.landmark, palette.buildingEdge),
+  'tex-roof-rust': () => corrugatedTexture(),
+  'tex-concrete': () =>
+    noiseTexture(palette.concrete, [{ color: palette.concreteDark, p: 0.16 }, { color: palette.concreteLight, p: 0.1 }, { color: palette.leaf, p: 0.07 }], 83),
+  'tree-a': () => treeSprite('a'),
+  'tree-b': () => treeSprite('b'),
+  'bush': () => treeSprite('bush'),
 } as const;
 
 export const iconId = (category: GameCategory) => `icon-${category}`;
+
+/**
+ * Sprite del jugador (vista cenital estilizada): sobreviviente con capucha oliva y bufanda dorada.
+ * Se usa como marcador de la posición GPS local; nunca representa a otros jugadores.
+ */
+export const PLAYER_SPRITE = [
+  '....kkkk....',
+  '...kGGGGk...',
+  '..kGGGGGGk..',
+  '..kGwwwwGk..',
+  '..kwkwwkwk..',
+  '..kwwwwwwk..',
+  '...kggggk...',
+  '..kbggggbk..',
+  '.kbbbggbbbk.',
+  '.kbbbbbbbbk.',
+  '..kbbkkbbk..',
+  '...kk..kk...',
+];
+
+export function playerIcon(scale = 4): PixelImage {
+  return rasterize(
+    PLAYER_SPRITE.map((row) => [...row].map((ch) => INK[ch] ?? null)),
+    scale,
+  );
+}
+
+export const PLAYER_ICON_ID = 'player';

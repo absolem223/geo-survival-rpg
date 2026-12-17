@@ -2,7 +2,7 @@
  * Estilo MapLibre del mapa base: geografía real de La Plata con estética pixel solarpunk.
  * La geografía no se altera: el look sale de colores, texturas, íconos y extrusiones.
  */
-import type { StyleSpecification } from '@maplibre/maplibre-gl-style-spec';
+import type { StyleSpecification, SymbolLayerSpecification } from '@maplibre/maplibre-gl-style-spec';
 import { palette } from './palette';
 
 export interface BaseStyleOptions {
@@ -26,6 +26,39 @@ const buildingHeight = [
   ['==', ['get', 'kind'], 'landmark'], 18,
   7,
 ] as unknown as number;
+
+/** Techos según altura: landmarks de ladrillo, edificios altos de hormigón, bajos de chapa oxidada. */
+const buildingPattern = [
+  'case',
+  ['==', ['get', 'kind'], 'landmark'], 'tex-landmark',
+  ['>', buildingHeight, 12], 'tex-concrete',
+  ['==', ['%', ['round', ['*', buildingHeight, 10]], 3], 0], 'tex-building',
+  'tex-roof-rust',
+] as unknown as string;
+
+const MINOR_ROADS = ['residential', 'tertiary', 'unclassified', 'living_street', 'service', 'secondary', 'primary'];
+
+/** Arbolado de vereda: decoración en ambas veredas de las calles (La Plata es una ciudad muy arbolada). */
+const streetTrees = (side: 1 | -1, image: string): SymbolLayerSpecification => ({
+  id: `street-trees-${side > 0 ? 'r' : 'l'}`,
+  type: 'symbol' as const,
+  source: BASEMAP_SOURCE,
+  'source-layer': 'roads',
+  minzoom: 15.5,
+  filter: ['in', ['get', 'class'], ['literal', MINOR_ROADS]],
+  layout: {
+    'symbol-placement': 'line' as const,
+    'symbol-spacing': ['interpolate', ['linear'], ['zoom'], 15.5, 60, 18, 34],
+    'icon-image': image,
+    'icon-rotation-alignment': 'map' as const,
+    'icon-keep-upright': false,
+    'icon-allow-overlap': true,
+    'icon-ignore-placement': true,
+    'icon-size': ['interpolate', ['linear'], ['zoom'], 15.5, 0.55, 18, 1.1],
+    'icon-offset': [0, side * 16],
+  },
+  paint: { 'icon-opacity': ['interpolate', ['linear'], ['zoom'], 15.5, 0, 16, 0.95] },
+} as unknown as SymbolLayerSpecification);
 
 export function buildBaseStyle(opts: BaseStyleOptions): StyleSpecification {
   return {
@@ -76,7 +109,7 @@ export function buildBaseStyle(opts: BaseStyleOptions): StyleSpecification {
         'source-layer': 'roads',
         filter: ['!', ['in', ['get', 'class'], ['literal', ['footway', 'path', 'cycleway', 'steps', 'track']]]],
         layout: { 'line-cap': 'butt', 'line-join': 'miter' },
-        paint: { 'line-color': palette.roadCasing, 'line-width': roadWidth(3.2, 2.2) },
+        paint: { 'line-color': palette.sidewalk, 'line-width': roadWidth(3.4, 2.4) },
       },
       {
         id: 'roads',
@@ -86,8 +119,34 @@ export function buildBaseStyle(opts: BaseStyleOptions): StyleSpecification {
         filter: ['!', ['in', ['get', 'class'], ['literal', ['footway', 'path', 'cycleway', 'steps', 'track']]]],
         layout: { 'line-cap': 'butt', 'line-join': 'miter' },
         paint: {
-          'line-color': ['match', ['get', 'class'], ['motorway', 'trunk', 'primary', 'secondary'], palette.roadMajor, palette.roadMinor],
+          'line-color': ['match', ['get', 'class'], ['motorway', 'trunk', 'primary', 'secondary'], palette.asphaltLight, palette.asphalt],
           'line-width': roadWidth(2.4, 1.5),
+        },
+      },
+      {
+        // grietas y marcas gastadas sobre el asfalto
+        id: 'roads-wear',
+        type: 'line',
+        source: BASEMAP_SOURCE,
+        'source-layer': 'roads',
+        minzoom: 16,
+        filter: ['in', ['get', 'class'], ['literal', ['motorway', 'trunk', 'primary', 'secondary', 'tertiary']]],
+        paint: { 'line-color': palette.roadMajor, 'line-opacity': 0.35, 'line-width': 1.2, 'line-dasharray': [3, 5] },
+      },
+      {
+        id: 'park-trees',
+        type: 'symbol',
+        source: BASEMAP_SOURCE,
+        'source-layer': 'landcover',
+        minzoom: 15,
+        filter: ['in', ['get', 'kind'], ['literal', ['park', 'wood']]],
+        layout: {
+          'symbol-placement': 'line',
+          'symbol-spacing': 26,
+          'icon-image': 'tree-b',
+          'icon-allow-overlap': true,
+          'icon-ignore-placement': true,
+          'icon-size': ['interpolate', ['linear'], ['zoom'], 15, 0.6, 18, 1.2],
         },
       },
       {
@@ -97,7 +156,7 @@ export function buildBaseStyle(opts: BaseStyleOptions): StyleSpecification {
         'source-layer': 'buildings',
         maxzoom: 15,
         paint: {
-          'fill-pattern': ['match', ['get', 'kind'], 'landmark', 'tex-landmark', 'tex-building'],
+          'fill-pattern': buildingPattern,
           'fill-outline-color': palette.buildingEdge,
         },
       },
@@ -108,11 +167,13 @@ export function buildBaseStyle(opts: BaseStyleOptions): StyleSpecification {
         'source-layer': 'buildings',
         minzoom: 15,
         paint: {
-          'fill-extrusion-pattern': ['match', ['get', 'kind'], 'landmark', 'tex-landmark', 'tex-building'],
+          'fill-extrusion-pattern': buildingPattern,
           'fill-extrusion-height': ['interpolate', ['linear'], ['zoom'], 15, 0, 15.6, buildingHeight],
           'fill-extrusion-opacity': 0.92,
         },
       },
+      streetTrees(1, 'tree-a'),
+      streetTrees(-1, 'tree-b'),
       {
         id: 'landmark-outline',
         type: 'line',
