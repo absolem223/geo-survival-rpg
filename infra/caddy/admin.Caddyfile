@@ -1,0 +1,7 @@
+# Sirve la SPA del admin (estáticos de Vite) dentro de la red de Compose.
+:80 {
+	root * /srv
+	try_files {path} /index.html
+	file_server
+	log
+}

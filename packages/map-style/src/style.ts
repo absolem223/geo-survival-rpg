@@ -1,0 +1,146 @@
+/**
+ * Estilo MapLibre del mapa base: geografía real de La Plata con estética pixel solarpunk.
+ * La geografía no se altera: el look sale de colores, texturas, íconos y extrusiones.
+ */
+import type { StyleSpecification } from '@maplibre/maplibre-gl-style-spec';
+import { palette } from './palette';
+
+export interface BaseStyleOptions {
+  /** URL de la fuente vectorial, por ejemplo `pmtiles://https://host/tiles/la-plata.pmtiles` */
+  tilesUrl: string;
+  /** Plantilla de glifos, por ejemplo `https://host/fonts/{fontstack}/{range}.pbf` */
+  glyphsUrl: string;
+}
+
+export const FONT_REGULAR = ['Noto Sans Regular'];
+export const FONT_BOLD = ['Noto Sans Bold'];
+export const BASEMAP_SOURCE = 'basemap';
+
+const roadWidth = (major: number, minor: number) =>
+  ['interpolate', ['exponential', 1.6], ['zoom'], 12, ['case', ['in', ['get', 'class'], ['literal', ['motorway', 'trunk', 'primary', 'secondary']]], major * 0.35, minor * 0.25], 18, ['case', ['in', ['get', 'class'], ['literal', ['motorway', 'trunk', 'primary', 'secondary']]], major * 6, minor * 6]] as unknown as number;
+
+const buildingHeight = [
+  'case',
+  ['has', 'height'], ['to-number', ['get', 'height']],
+  ['has', 'levels'], ['*', 3.2, ['to-number', ['get', 'levels']]],
+  ['==', ['get', 'kind'], 'landmark'], 18,
+  7,
+] as unknown as number;
+
+export function buildBaseStyle(opts: BaseStyleOptions): StyleSpecification {
+  return {
+    version: 8,
+    name: 'La Plata — solarpunk pixel',
+    glyphs: opts.glyphsUrl,
+    sources: {
+      [BASEMAP_SOURCE]: {
+        type: 'vector',
+        url: opts.tilesUrl,
+        attribution: '<a href="https://www.openstreetmap.org/copyright" target="_blank">© OpenStreetMap contributors</a>',
+      },
+    },
+    layers: [
+      { id: 'ground', type: 'background', paint: { 'background-color': palette.ground, 'background-pattern': 'tex-ground' } },
+      {
+        id: 'landcover-urban',
+        type: 'fill',
+        source: BASEMAP_SOURCE,
+        'source-layer': 'landcover',
+        filter: ['in', ['get', 'kind'], ['literal', ['urban', 'industrial', 'cemetery']]],
+        paint: {
+          'fill-color': ['match', ['get', 'kind'], 'industrial', palette.industrial, 'cemetery', palette.parkDark, palette.block],
+          'fill-opacity': 0.55,
+        },
+      },
+      { id: 'landcover-grass', type: 'fill', source: BASEMAP_SOURCE, 'source-layer': 'landcover', filter: ['in', ['get', 'kind'], ['literal', ['grass', 'sport']]], paint: { 'fill-pattern': 'tex-grass' } },
+      { id: 'landcover-park', type: 'fill', source: BASEMAP_SOURCE, 'source-layer': 'landcover', filter: ['==', ['get', 'kind'], 'park'], paint: { 'fill-pattern': 'tex-park' } },
+      { id: 'landcover-wood', type: 'fill', source: BASEMAP_SOURCE, 'source-layer': 'landcover', filter: ['==', ['get', 'kind'], 'wood'], paint: { 'fill-pattern': 'tex-wood' } },
+      { id: 'landcover-park-edge', type: 'line', source: BASEMAP_SOURCE, 'source-layer': 'landcover', filter: ['in', ['get', 'kind'], ['literal', ['park', 'wood']]], minzoom: 14, paint: { 'line-color': palette.moss, 'line-width': 1.5, 'line-dasharray': [1, 1] } },
+      { id: 'water', type: 'fill', source: BASEMAP_SOURCE, 'source-layer': 'water', filter: ['==', ['geometry-type'], 'Polygon'], paint: { 'fill-pattern': 'tex-water' } },
+      { id: 'waterway', type: 'line', source: BASEMAP_SOURCE, 'source-layer': 'water', filter: ['==', ['geometry-type'], 'LineString'], paint: { 'line-color': palette.waterLight, 'line-width': ['interpolate', ['linear'], ['zoom'], 12, 1, 18, 6] } },
+      { id: 'rail-casing', type: 'line', source: BASEMAP_SOURCE, 'source-layer': 'railways', paint: { 'line-color': palette.roadCasing, 'line-width': ['interpolate', ['linear'], ['zoom'], 11, 2, 18, 8] } },
+      { id: 'rail', type: 'line', source: BASEMAP_SOURCE, 'source-layer': 'railways', paint: { 'line-color': palette.rail, 'line-width': ['interpolate', ['linear'], ['zoom'], 11, 1, 18, 4], 'line-dasharray': [2, 1] } },
+      {
+        id: 'roads-path',
+        type: 'line',
+        source: BASEMAP_SOURCE,
+        'source-layer': 'roads',
+        minzoom: 15,
+        filter: ['in', ['get', 'class'], ['literal', ['footway', 'path', 'cycleway', 'steps', 'track']]],
+        paint: { 'line-color': palette.roadPath, 'line-width': 1.5, 'line-dasharray': [1, 1] },
+      },
+      {
+        id: 'roads-casing',
+        type: 'line',
+        source: BASEMAP_SOURCE,
+        'source-layer': 'roads',
+        filter: ['!', ['in', ['get', 'class'], ['literal', ['footway', 'path', 'cycleway', 'steps', 'track']]]],
+        layout: { 'line-cap': 'butt', 'line-join': 'miter' },
+        paint: { 'line-color': palette.roadCasing, 'line-width': roadWidth(3.2, 2.2) },
+      },
+      {
+        id: 'roads',
+        type: 'line',
+        source: BASEMAP_SOURCE,
+        'source-layer': 'roads',
+        filter: ['!', ['in', ['get', 'class'], ['literal', ['footway', 'path', 'cycleway', 'steps', 'track']]]],
+        layout: { 'line-cap': 'butt', 'line-join': 'miter' },
+        paint: {
+          'line-color': ['match', ['get', 'class'], ['motorway', 'trunk', 'primary', 'secondary'], palette.roadMajor, palette.roadMinor],
+          'line-width': roadWidth(2.4, 1.5),
+        },
+      },
+      {
+        id: 'buildings-flat',
+        type: 'fill',
+        source: BASEMAP_SOURCE,
+        'source-layer': 'buildings',
+        maxzoom: 15,
+        paint: {
+          'fill-pattern': ['match', ['get', 'kind'], 'landmark', 'tex-landmark', 'tex-building'],
+          'fill-outline-color': palette.buildingEdge,
+        },
+      },
+      {
+        id: 'buildings-3d',
+        type: 'fill-extrusion',
+        source: BASEMAP_SOURCE,
+        'source-layer': 'buildings',
+        minzoom: 15,
+        paint: {
+          'fill-extrusion-pattern': ['match', ['get', 'kind'], 'landmark', 'tex-landmark', 'tex-building'],
+          'fill-extrusion-height': ['interpolate', ['linear'], ['zoom'], 15, 0, 15.6, buildingHeight],
+          'fill-extrusion-opacity': 0.92,
+        },
+      },
+      {
+        id: 'landmark-outline',
+        type: 'line',
+        source: BASEMAP_SOURCE,
+        'source-layer': 'buildings',
+        filter: ['==', ['get', 'kind'], 'landmark'],
+        minzoom: 14,
+        paint: { 'line-color': palette.gold, 'line-width': 1.5, 'line-opacity': 0.8 },
+      },
+      {
+        id: 'road-labels',
+        type: 'symbol',
+        source: BASEMAP_SOURCE,
+        'source-layer': 'roads',
+        minzoom: 14,
+        filter: ['has', 'name'],
+        layout: { 'symbol-placement': 'line', 'text-field': ['upcase', ['get', 'name']], 'text-font': FONT_BOLD, 'text-size': 10, 'text-letter-spacing': 0.08 },
+        paint: { 'text-color': palette.textDim, 'text-halo-color': palette.halo, 'text-halo-width': 1.5 },
+      },
+      {
+        id: 'place-labels',
+        type: 'symbol',
+        source: BASEMAP_SOURCE,
+        'source-layer': 'places',
+        maxzoom: 15,
+        layout: { 'text-field': ['upcase', ['get', 'name']], 'text-font': FONT_BOLD, 'text-size': ['match', ['get', 'class'], ['city', 'town'], 16, 11], 'text-letter-spacing': 0.15 },
+        paint: { 'text-color': palette.gold, 'text-halo-color': palette.halo, 'text-halo-width': 2 },
+      },
+    ],
+  };
+}

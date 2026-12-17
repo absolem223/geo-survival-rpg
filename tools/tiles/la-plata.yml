@@ -1,0 +1,173 @@
+# Esquema de teselas del mapa base de La Plata (Planetiler, perfil YAML personalizado).
+# Solo usa la fuente OSM local: no descarga nada en tiempo de generación ni de ejecución.
+schema_name: La Plata — mapa base del juego
+schema_description: Calles, manzanas, edificios, verde, agua, vías y POIs reales de OpenStreetMap para el prototipo
+attribution: <a href="https://www.openstreetmap.org/copyright" target="_blank">&copy; OpenStreetMap contributors</a>
+args:
+  osm_path:
+    description: Recorte .osm.pbf de La Plata
+    default: data/osm/la-plata.osm.pbf
+  maxzoom: 15
+  minzoom: 10
+sources:
+  osm:
+    type: osm
+    local_path: '${ args.osm_path }'
+definitions:
+  - &name
+    key: name
+
+layers:
+  - id: water
+    features:
+      - source: osm
+        geometry: polygon
+        include_when:
+          natural: water
+          waterway: [riverbank, dock, canal]
+          landuse: [reservoir, basin]
+        attributes:
+          - key: kind
+            type: match_value
+      - source: osm
+        geometry: line
+        include_when:
+          waterway: [river, canal, stream, ditch, drain]
+        attributes:
+          - key: kind
+            type: match_value
+
+  - id: landcover
+    features:
+      - source: osm
+        geometry: polygon
+        min_size: 1
+        include_when:
+          leisure: [park, garden, nature_reserve, pitch, playground]
+          place: square
+          landuse: [grass, forest, recreation_ground, village_green, meadow, cemetery, residential, commercial, retail, industrial, railway, farmland]
+          natural: [wood, scrub, grassland, wetland]
+        attributes:
+          - key: kind
+            value:
+              park:
+                leisure: [park, garden, nature_reserve]
+                place: square
+              sport:
+                leisure: [pitch, playground]
+              wood:
+                landuse: forest
+                natural: [wood, scrub]
+              grass:
+                landuse: [grass, recreation_ground, village_green, meadow, farmland]
+                natural: [grassland, wetland]
+              cemetery:
+                landuse: cemetery
+              industrial:
+                landuse: [industrial, railway]
+              urban: otherwise
+          - *name
+
+  - id: buildings
+    features:
+      - source: osm
+        geometry: polygon
+        min_zoom: 13
+        min_size_at_max_zoom: 0
+        include_when:
+          building: __any__
+        attributes:
+          - key: kind
+            value:
+              landmark:
+                amenity: place_of_worship
+                building: [cathedral, church, chapel, government, public, civic, train_station]
+                historic: __any__
+                tourism: [museum, attraction]
+              building: otherwise
+          - key: name
+            min_zoom: 15
+          - key: height
+            tag_value: height
+            type: double
+          - key: levels
+            tag_value: building:levels
+            type: double
+
+  - id: roads
+    features:
+      - source: osm
+        geometry: line
+        min_zoom:
+          default_value: 14
+          overrides:
+            10: { highway: [motorway, trunk, primary] }
+            12: { highway: [secondary, tertiary, motorway_link, trunk_link, primary_link] }
+            13: { highway: [residential, unclassified, living_street, pedestrian] }
+        include_when:
+          highway: [motorway, trunk, primary, secondary, tertiary, unclassified, residential, living_street, pedestrian, service, footway, path, cycleway, motorway_link, trunk_link, primary_link, secondary_link, tertiary_link, track, steps]
+        attributes:
+          - key: class
+            value: '${ match_value.replace("_link", "") }'
+          - key: name
+            min_zoom: 13
+    tile_post_process:
+      merge_line_strings:
+        min_length: 0
+        tolerance: 0.4
+        buffer: 4
+
+  - id: railways
+    features:
+      - source: osm
+        geometry: line
+        min_zoom: 11
+        include_when:
+          railway: [rail, light_rail, tram, narrow_gauge, subway]
+        attributes:
+          - key: class
+            type: match_value
+
+  - id: pois
+    features:
+      - source: osm
+        geometry: centroid
+        min_zoom:
+          default_value: 15
+          overrides:
+            13:
+              railway: station
+              amenity: [place_of_worship, university, hospital]
+              leisure: park
+              historic: __any__
+              tourism: [museum, attraction]
+        include_when:
+          amenity: __any__
+          shop: __any__
+          tourism: __any__
+          historic: __any__
+          railway: station
+          leisure: [park, garden, stadium, sports_centre]
+        exclude_when:
+          name: ''
+        attributes:
+          - key: class
+            type: match_key
+          - key: subclass
+            type: match_value
+          - *name
+
+  - id: places
+    features:
+      - source: osm
+        geometry: point
+        include_when:
+          place: [city, town, suburb, neighbourhood, quarter]
+        min_zoom:
+          default_value: 13
+          overrides:
+            10: { place: [city, town] }
+        attributes:
+          - key: class
+            type: match_value
+          - *name
