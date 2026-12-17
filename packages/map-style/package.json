@@ -1,0 +1,10 @@
+{
+  "name": "@game/map-style",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "exports": { ".": "./src/index.ts" },
+  "scripts": { "typecheck": "tsc -p tsconfig.json" },
+  "dependencies": { "@game/contracts": "workspace:*" },
+  "devDependencies": { "@maplibre/maplibre-gl-style-spec": "^24.0.0" }
+}

@@ -1,0 +1,94 @@
+# Prototipo TASK 01 — mundo de La Plata.
+# Arranque: cp .env.example .env && docker compose up -d --build
+name: geo-survival-rpg
+
+x-node-build: &node-build
+  context: .
+  dockerfile: infra/docker/node.Dockerfile
+  args:
+    EXTRA_CA_CERT: ${EXTRA_CA_CERT:-}
+
+services:
+  db:
+    image: postgis/postgis:16-3.5
+    environment:
+      POSTGRES_DB: game
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?definí POSTGRES_PASSWORD en .env}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    ports:
+      - "127.0.0.1:${DB_PORT:-5432}:5432" # solo local, para las herramientas de importación
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d game"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    restart: unless-stopped
+
+  # Bootstrap de roles + migraciones + capa ficticia por defecto (idempotente). Corre y termina.
+  migrate:
+    build: { <<: *node-build, target: api }
+    command: ["sh", "-c", "pnpm --filter @game/server migrate && pnpm --filter @game/server seed"]
+    environment:
+      DATABASE_ADMIN_URL: postgres://postgres:${POSTGRES_PASSWORD}@db:5432/game
+      GAME_API_DB_PASSWORD: ${GAME_API_DB_PASSWORD:?definí GAME_API_DB_PASSWORD en .env}
+    depends_on:
+      db: { condition: service_healthy }
+    restart: "no"
+
+  api:
+    build: { <<: *node-build, target: api }
+    environment:
+      DATABASE_URL: postgres://game_api:${GAME_API_DB_PASSWORD}@db:5432/game
+      DEV_ADMIN_TOKEN: ${DEV_ADMIN_TOKEN:?definí DEV_ADMIN_TOKEN en .env}
+      DEV_VIEWER_TOKEN: ${DEV_VIEWER_TOKEN:-}
+      TILES_HEALTH_URL: http://caddy/tiles/la-plata.pmtiles
+      LOG_LEVEL: info
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+    restart: unless-stopped
+
+  admin:
+    build: { <<: *node-build, target: admin }
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1/"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+    restart: unless-stopped
+
+  caddy:
+    image: caddy:2-alpine
+    ports:
+      - "${HTTP_PORT:-8080}:80"
+    volumes:
+      - ./infra/caddy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - ./data/tiles:/srv/tiles:ro
+      - ./data/fonts:/srv/fonts:ro
+    depends_on:
+      api: { condition: service_healthy }
+      admin: { condition: service_healthy }
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1/health"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+    restart: unless-stopped
+
+  # Herramientas OSM (perfil opcional): docker compose --profile tools run --rm osm-tools /tools/osm-import/import.sh
+  osm-tools:
+    profiles: ["tools"]
+    build:
+      context: .
+      dockerfile: tools/osm-import/Dockerfile
+    working_dir: /work
+    volumes:
+      - ./data:/work/data
+    environment:
+      DATABASE_ADMIN_URL: postgres://postgres:${POSTGRES_PASSWORD}@db:5432/game
+      LA_PLATA_BBOX: ${LA_PLATA_BBOX:--58.20,-35.20,-57.78,-34.82}
+    depends_on:
+      db: { condition: service_healthy }
+
+volumes:
+  pgdata:

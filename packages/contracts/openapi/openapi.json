@@ -1,0 +1,1860 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Geo Survival RPG API",
+    "version": "0.1.0",
+    "description": "Prototipo: mundo de La Plata (M03) y salud del sistema."
+  },
+  "components": {
+    "securitySchemes": {
+      "bearerAuth": {
+        "type": "http",
+        "scheme": "bearer",
+        "description": "Token de desarrollo (M01 dev-only)"
+      }
+    },
+    "schemas": {}
+  },
+  "paths": {
+    "/health": {
+      "get": {
+        "tags": [
+          "system"
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "status",
+                    "uptimeSeconds"
+                  ],
+                  "properties": {
+                    "status": {
+                      "type": "string",
+                      "enum": [
+                        "ok"
+                      ]
+                    },
+                    "uptimeSeconds": {
+                      "type": "number"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/ready": {
+      "get": {
+        "tags": [
+          "system"
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "status",
+                    "checks"
+                  ],
+                  "properties": {
+                    "status": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "enum": [
+                            "ready"
+                          ]
+                        },
+                        {
+                          "type": "string",
+                          "enum": [
+                            "not_ready"
+                          ]
+                        }
+                      ]
+                    },
+                    "checks": {
+                      "type": "object",
+                      "additionalProperties": {
+                        "type": "object",
+                        "required": [
+                          "ok"
+                        ],
+                        "properties": {
+                          "ok": {
+                            "type": "boolean"
+                          },
+                          "detail": {
+                            "type": "string"
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "status",
+                    "checks"
+                  ],
+                  "properties": {
+                    "status": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "enum": [
+                            "ready"
+                          ]
+                        },
+                        {
+                          "type": "string",
+                          "enum": [
+                            "not_ready"
+                          ]
+                        }
+                      ]
+                    },
+                    "checks": {
+                      "type": "object",
+                      "additionalProperties": {
+                        "type": "object",
+                        "required": [
+                          "ok"
+                        ],
+                        "properties": {
+                          "ok": {
+                            "type": "boolean"
+                          },
+                          "detail": {
+                            "type": "string"
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/world/locations": {
+      "get": {
+        "summary": "Ubicaciones ficticias en un bbox",
+        "tags": [
+          "world"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "pattern": "^-?\\d+(\\.\\d+)?,-?\\d+(\\.\\d+)?,-?\\d+(\\.\\d+)?,-?\\d+(\\.\\d+)?$",
+              "type": "string"
+            },
+            "in": "query",
+            "name": "bbox",
+            "required": true,
+            "description": "minLon,minLat,maxLon,maxLat (WGS84)"
+          },
+          {
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "enum": [
+                    "historic_structure"
+                  ]
+                },
+                {
+                  "type": "string",
+                  "enum": [
+                    "natural_resource_area"
+                  ]
+                },
+                {
+                  "type": "string",
+                  "enum": [
+                    "recovery_area"
+                  ]
+                },
+                {
+                  "type": "string",
+                  "enum": [
+                    "npc_trading_post"
+                  ]
+                },
+                {
+                  "type": "string",
+                  "enum": [
+                    "transit_hub"
+                  ]
+                },
+                {
+                  "type": "string",
+                  "enum": [
+                    "knowledge_center"
+                  ]
+                },
+                {
+                  "type": "string",
+                  "enum": [
+                    "landmark"
+                  ]
+                },
+                {
+                  "type": "string",
+                  "enum": [
+                    "protected_zone"
+                  ]
+                },
+                {
+                  "type": "string",
+                  "enum": [
+                    "food_supply_point"
+                  ]
+                },
+                {
+                  "type": "string",
+                  "enum": [
+                    "materials_depot"
+                  ]
+                },
+                {
+                  "type": "string",
+                  "enum": [
+                    "industrial_resources"
+                  ]
+                },
+                {
+                  "type": "string",
+                  "enum": [
+                    "encounter_zone"
+                  ]
+                }
+              ]
+            },
+            "in": "query",
+            "name": "category",
+            "required": false,
+            "description": "Categoría de juego"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "type",
+                    "features",
+                    "truncated"
+                  ],
+                  "properties": {
+                    "type": {
+                      "type": "string",
+                      "enum": [
+                        "FeatureCollection"
+                      ]
+                    },
+                    "features": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "required": [
+                          "type",
+                          "id",
+                          "geometry",
+                          "properties"
+                        ],
+                        "properties": {
+                          "type": {
+                            "type": "string",
+                            "enum": [
+                              "Feature"
+                            ]
+                          },
+                          "id": {
+                            "format": "uuid",
+                            "type": "string"
+                          },
+                          "geometry": {
+                            "type": "object",
+                            "required": [
+                              "type",
+                              "coordinates"
+                            ],
+                            "properties": {
+                              "type": {
+                                "type": "string",
+                                "enum": [
+                                  "Point"
+                                ]
+                              },
+                              "coordinates": {
+                                "description": "[lon, lat] WGS84",
+                                "type": "array",
+                                "items": [
+                                  {
+                                    "type": "number"
+                                  },
+                                  {
+                                    "type": "number"
+                                  }
+                                ],
+                                "additionalItems": false,
+                                "minItems": 2,
+                                "maxItems": 2
+                              }
+                            }
+                          },
+                          "properties": {
+                            "type": "object",
+                            "required": [
+                              "id",
+                              "originalName",
+                              "fictionName",
+                              "category",
+                              "risk",
+                              "sensitive"
+                            ],
+                            "properties": {
+                              "id": {
+                                "format": "uuid",
+                                "type": "string"
+                              },
+                              "originalName": {
+                                "anyOf": [
+                                  {
+                                    "type": "string"
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
+                              },
+                              "fictionName": {
+                                "type": "string"
+                              },
+                              "category": {
+                                "description": "Categoría de juego",
+                                "anyOf": [
+                                  {
+                                    "type": "string",
+                                    "enum": [
+                                      "historic_structure"
+                                    ]
+                                  },
+                                  {
+                                    "type": "string",
+                                    "enum": [
+                                      "natural_resource_area"
+                                    ]
+                                  },
+                                  {
+                                    "type": "string",
+                                    "enum": [
+                                      "recovery_area"
+                                    ]
+                                  },
+                                  {
+                                    "type": "string",
+                                    "enum": [
+                                      "npc_trading_post"
+                                    ]
+                                  },
+                                  {
+                                    "type": "string",
+                                    "enum": [
+                                      "transit_hub"
+                                    ]
+                                  },
+                                  {
+                                    "type": "string",
+                                    "enum": [
+                                      "knowledge_center"
+                                    ]
+                                  },
+                                  {
+                                    "type": "string",
+                                    "enum": [
+                                      "landmark"
+                                    ]
+                                  },
+                                  {
+                                    "type": "string",
+                                    "enum": [
+                                      "protected_zone"
+                                    ]
+                                  },
+                                  {
+                                    "type": "string",
+                                    "enum": [
+                                      "food_supply_point"
+                                    ]
+                                  },
+                                  {
+                                    "type": "string",
+                                    "enum": [
+                                      "materials_depot"
+                                    ]
+                                  },
+                                  {
+                                    "type": "string",
+                                    "enum": [
+                                      "industrial_resources"
+                                    ]
+                                  },
+                                  {
+                                    "type": "string",
+                                    "enum": [
+                                      "encounter_zone"
+                                    ]
+                                  }
+                                ]
+                              },
+                              "risk": {
+                                "description": "Nivel de riesgo",
+                                "anyOf": [
+                                  {
+                                    "type": "string",
+                                    "enum": [
+                                      "low"
+                                    ]
+                                  },
+                                  {
+                                    "type": "string",
+                                    "enum": [
+                                      "medium"
+                                    ]
+                                  },
+                                  {
+                                    "type": "string",
+                                    "enum": [
+                                      "high"
+                                    ]
+                                  },
+                                  {
+                                    "type": "string",
+                                    "enum": [
+                                      "extreme"
+                                    ]
+                                  }
+                                ]
+                              },
+                              "sensitive": {
+                                "type": "boolean"
+                              }
+                            }
+                          }
+                        }
+                      }
+                    },
+                    "truncated": {
+                      "description": "true si se cortó por el límite de resultados",
+                      "type": "boolean"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "error",
+                    "message"
+                  ],
+                  "properties": {
+                    "error": {
+                      "description": "Código estable de error",
+                      "type": "string"
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/world/locations/{id}": {
+      "get": {
+        "summary": "Detalle de una ubicación: datos OSM originales y ficción",
+        "tags": [
+          "world"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            },
+            "in": "path",
+            "name": "id",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "id",
+                    "geometry",
+                    "original",
+                    "fiction",
+                    "safety",
+                    "createdAt",
+                    "updatedAt",
+                    "updatedBy"
+                  ],
+                  "properties": {
+                    "id": {
+                      "format": "uuid",
+                      "type": "string"
+                    },
+                    "geometry": {
+                      "type": "object",
+                      "required": [
+                        "type",
+                        "coordinates"
+                      ],
+                      "properties": {
+                        "type": {
+                          "type": "string",
+                          "enum": [
+                            "Point"
+                          ]
+                        },
+                        "coordinates": {
+                          "description": "[lon, lat] WGS84",
+                          "type": "array",
+                          "items": [
+                            {
+                              "type": "number"
+                            },
+                            {
+                              "type": "number"
+                            }
+                          ],
+                          "additionalItems": false,
+                          "minItems": 2,
+                          "maxItems": 2
+                        }
+                      }
+                    },
+                    "original": {
+                      "type": "object",
+                      "required": [
+                        "osmType",
+                        "osmId",
+                        "name",
+                        "category",
+                        "tags"
+                      ],
+                      "properties": {
+                        "osmType": {
+                          "anyOf": [
+                            {
+                              "type": "string",
+                              "enum": [
+                                "node"
+                              ]
+                            },
+                            {
+                              "type": "string",
+                              "enum": [
+                                "way"
+                              ]
+                            },
+                            {
+                              "type": "string",
+                              "enum": [
+                                "relation"
+                              ]
+                            }
+                          ]
+                        },
+                        "osmId": {
+                          "description": "ID de OpenStreetMap (string para no perder precisión)",
+                          "type": "string"
+                        },
+                        "name": {
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "category": {
+                          "description": "Etiqueta OSM principal, por ejemplo amenity=place_of_worship",
+                          "type": "string"
+                        },
+                        "tags": {
+                          "type": "object",
+                          "additionalProperties": {
+                            "type": "string"
+                          }
+                        }
+                      }
+                    },
+                    "fiction": {
+                      "type": "object",
+                      "required": [
+                        "name",
+                        "category",
+                        "condition",
+                        "vegetation",
+                        "risk"
+                      ],
+                      "properties": {
+                        "name": {
+                          "minLength": 1,
+                          "maxLength": 120,
+                          "type": "string"
+                        },
+                        "category": {
+                          "description": "Categoría de juego",
+                          "anyOf": [
+                            {
+                              "type": "string",
+                              "enum": [
+                                "historic_structure"
+                              ]
+                            },
+                            {
+                              "type": "string",
+                              "enum": [
+                                "natural_resource_area"
+                              ]
+                            },
+                            {
+                              "type": "string",
+                              "enum": [
+                                "recovery_area"
+                              ]
+                            },
+                            {
+                              "type": "string",
+                              "enum": [
+                                "npc_trading_post"
+                              ]
+                            },
+                            {
+                              "type": "string",
+                              "enum": [
+                                "transit_hub"
+                              ]
+                            },
+                            {
+                              "type": "string",
+                              "enum": [
+                                "knowledge_center"
+                              ]
+                            },
+                            {
+                              "type": "string",
+                              "enum": [
+                                "landmark"
+                              ]
+                            },
+                            {
+                              "type": "string",
+                              "enum": [
+                                "protected_zone"
+                              ]
+                            },
+                            {
+                              "type": "string",
+                              "enum": [
+                                "food_supply_point"
+                              ]
+                            },
+                            {
+                              "type": "string",
+                              "enum": [
+                                "materials_depot"
+                              ]
+                            },
+                            {
+                              "type": "string",
+                              "enum": [
+                                "industrial_resources"
+                              ]
+                            },
+                            {
+                              "type": "string",
+                              "enum": [
+                                "encounter_zone"
+                              ]
+                            }
+                          ]
+                        },
+                        "condition": {
+                          "description": "Estado de conservación",
+                          "anyOf": [
+                            {
+                              "type": "string",
+                              "enum": [
+                                "preserved"
+                              ]
+                            },
+                            {
+                              "type": "string",
+                              "enum": [
+                                "deteriorated"
+                              ]
+                            },
+                            {
+                              "type": "string",
+                              "enum": [
+                                "ruined"
+                              ]
+                            }
+                          ]
+                        },
+                        "vegetation": {
+                          "description": "Nivel de vegetación",
+                          "anyOf": [
+                            {
+                              "type": "string",
+                              "enum": [
+                                "none"
+                              ]
+                            },
+                            {
+                              "type": "string",
+                              "enum": [
+                                "low"
+                              ]
+                            },
+                            {
+                              "type": "string",
+                              "enum": [
+                                "medium"
+                              ]
+                            },
+                            {
+                              "type": "string",
+                              "enum": [
+                                "high"
+                              ]
+                            },
+                            {
+                              "type": "string",
+                              "enum": [
+                                "overgrown"
+                              ]
+                            }
+                          ]
+                        },
+                        "risk": {
+                          "description": "Nivel de riesgo",
+                          "anyOf": [
+                            {
+                              "type": "string",
+                              "enum": [
+                                "low"
+                              ]
+                            },
+                            {
+                              "type": "string",
+                              "enum": [
+                                "medium"
+                              ]
+                            },
+                            {
+                              "type": "string",
+                              "enum": [
+                                "high"
+                              ]
+                            },
+                            {
+                              "type": "string",
+                              "enum": [
+                                "extreme"
+                              ]
+                            }
+                          ]
+                        }
+                      }
+                    },
+                    "safety": {
+                      "type": "object",
+                      "required": [
+                        "sensitive",
+                        "sensitiveReason",
+                        "publicAccess"
+                      ],
+                      "properties": {
+                        "sensitive": {
+                          "type": "boolean"
+                        },
+                        "sensitiveReason": {
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "publicAccess": {
+                          "description": "Se puede interactuar desde el espacio público",
+                          "type": "boolean"
+                        }
+                      }
+                    },
+                    "createdAt": {
+                      "format": "date-time",
+                      "type": "string"
+                    },
+                    "updatedAt": {
+                      "format": "date-time",
+                      "type": "string"
+                    },
+                    "updatedBy": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "error",
+                    "message"
+                  ],
+                  "properties": {
+                    "error": {
+                      "description": "Código estable de error",
+                      "type": "string"
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/world/locations/{id}/fiction": {
+      "patch": {
+        "summary": "Editar la ficción de una ubicación (rol admin, auditado)",
+        "tags": [
+          "world"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "minLength": 1,
+                    "maxLength": 120,
+                    "type": "string"
+                  },
+                  "category": {
+                    "description": "Categoría de juego",
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "enum": [
+                          "historic_structure"
+                        ]
+                      },
+                      {
+                        "type": "string",
+                        "enum": [
+                          "natural_resource_area"
+                        ]
+                      },
+                      {
+                        "type": "string",
+                        "enum": [
+                          "recovery_area"
+                        ]
+                      },
+                      {
+                        "type": "string",
+                        "enum": [
+                          "npc_trading_post"
+                        ]
+                      },
+                      {
+                        "type": "string",
+                        "enum": [
+                          "transit_hub"
+                        ]
+                      },
+                      {
+                        "type": "string",
+                        "enum": [
+                          "knowledge_center"
+                        ]
+                      },
+                      {
+                        "type": "string",
+                        "enum": [
+                          "landmark"
+                        ]
+                      },
+                      {
+                        "type": "string",
+                        "enum": [
+                          "protected_zone"
+                        ]
+                      },
+                      {
+                        "type": "string",
+                        "enum": [
+                          "food_supply_point"
+                        ]
+                      },
+                      {
+                        "type": "string",
+                        "enum": [
+                          "materials_depot"
+                        ]
+                      },
+                      {
+                        "type": "string",
+                        "enum": [
+                          "industrial_resources"
+                        ]
+                      },
+                      {
+                        "type": "string",
+                        "enum": [
+                          "encounter_zone"
+                        ]
+                      }
+                    ]
+                  },
+                  "condition": {
+                    "description": "Estado de conservación",
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "enum": [
+                          "preserved"
+                        ]
+                      },
+                      {
+                        "type": "string",
+                        "enum": [
+                          "deteriorated"
+                        ]
+                      },
+                      {
+                        "type": "string",
+                        "enum": [
+                          "ruined"
+                        ]
+                      }
+                    ]
+                  },
+                  "vegetation": {
+                    "description": "Nivel de vegetación",
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "enum": [
+                          "none"
+                        ]
+                      },
+                      {
+                        "type": "string",
+                        "enum": [
+                          "low"
+                        ]
+                      },
+                      {
+                        "type": "string",
+                        "enum": [
+                          "medium"
+                        ]
+                      },
+                      {
+                        "type": "string",
+                        "enum": [
+                          "high"
+                        ]
+                      },
+                      {
+                        "type": "string",
+                        "enum": [
+                          "overgrown"
+                        ]
+                      }
+                    ]
+                  },
+                  "risk": {
+                    "description": "Nivel de riesgo",
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "enum": [
+                          "low"
+                        ]
+                      },
+                      {
+                        "type": "string",
+                        "enum": [
+                          "medium"
+                        ]
+                      },
+                      {
+                        "type": "string",
+                        "enum": [
+                          "high"
+                        ]
+                      },
+                      {
+                        "type": "string",
+                        "enum": [
+                          "extreme"
+                        ]
+                      }
+                    ]
+                  }
+                },
+                "minProperties": 1,
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            },
+            "in": "path",
+            "name": "id",
+            "required": true
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "id",
+                    "geometry",
+                    "original",
+                    "fiction",
+                    "safety",
+                    "createdAt",
+                    "updatedAt",
+                    "updatedBy"
+                  ],
+                  "properties": {
+                    "id": {
+                      "format": "uuid",
+                      "type": "string"
+                    },
+                    "geometry": {
+                      "type": "object",
+                      "required": [
+                        "type",
+                        "coordinates"
+                      ],
+                      "properties": {
+                        "type": {
+                          "type": "string",
+                          "enum": [
+                            "Point"
+                          ]
+                        },
+                        "coordinates": {
+                          "description": "[lon, lat] WGS84",
+                          "type": "array",
+                          "items": [
+                            {
+                              "type": "number"
+                            },
+                            {
+                              "type": "number"
+                            }
+                          ],
+                          "additionalItems": false,
+                          "minItems": 2,
+                          "maxItems": 2
+                        }
+                      }
+                    },
+                    "original": {
+                      "type": "object",
+                      "required": [
+                        "osmType",
+                        "osmId",
+                        "name",
+                        "category",
+                        "tags"
+                      ],
+                      "properties": {
+                        "osmType": {
+                          "anyOf": [
+                            {
+                              "type": "string",
+                              "enum": [
+                                "node"
+                              ]
+                            },
+                            {
+                              "type": "string",
+                              "enum": [
+                                "way"
+                              ]
+                            },
+                            {
+                              "type": "string",
+                              "enum": [
+                                "relation"
+                              ]
+                            }
+                          ]
+                        },
+                        "osmId": {
+                          "description": "ID de OpenStreetMap (string para no perder precisión)",
+                          "type": "string"
+                        },
+                        "name": {
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "category": {
+                          "description": "Etiqueta OSM principal, por ejemplo amenity=place_of_worship",
+                          "type": "string"
+                        },
+                        "tags": {
+                          "type": "object",
+                          "additionalProperties": {
+                            "type": "string"
+                          }
+                        }
+                      }
+                    },
+                    "fiction": {
+                      "type": "object",
+                      "required": [
+                        "name",
+                        "category",
+                        "condition",
+                        "vegetation",
+                        "risk"
+                      ],
+                      "properties": {
+                        "name": {
+                          "minLength": 1,
+                          "maxLength": 120,
+                          "type": "string"
+                        },
+                        "category": {
+                          "description": "Categoría de juego",
+                          "anyOf": [
+                            {
+                              "type": "string",
+                              "enum": [
+                                "historic_structure"
+                              ]
+                            },
+                            {
+                              "type": "string",
+                              "enum": [
+                                "natural_resource_area"
+                              ]
+                            },
+                            {
+                              "type": "string",
+                              "enum": [
+                                "recovery_area"
+                              ]
+                            },
+                            {
+                              "type": "string",
+                              "enum": [
+                                "npc_trading_post"
+                              ]
+                            },
+                            {
+                              "type": "string",
+                              "enum": [
+                                "transit_hub"
+                              ]
+                            },
+                            {
+                              "type": "string",
+                              "enum": [
+                                "knowledge_center"
+                              ]
+                            },
+                            {
+                              "type": "string",
+                              "enum": [
+                                "landmark"
+                              ]
+                            },
+                            {
+                              "type": "string",
+                              "enum": [
+                                "protected_zone"
+                              ]
+                            },
+                            {
+                              "type": "string",
+                              "enum": [
+                                "food_supply_point"
+                              ]
+                            },
+                            {
+                              "type": "string",
+                              "enum": [
+                                "materials_depot"
+                              ]
+                            },
+                            {
+                              "type": "string",
+                              "enum": [
+                                "industrial_resources"
+                              ]
+                            },
+                            {
+                              "type": "string",
+                              "enum": [
+                                "encounter_zone"
+                              ]
+                            }
+                          ]
+                        },
+                        "condition": {
+                          "description": "Estado de conservación",
+                          "anyOf": [
+                            {
+                              "type": "string",
+                              "enum": [
+                                "preserved"
+                              ]
+                            },
+                            {
+                              "type": "string",
+                              "enum": [
+                                "deteriorated"
+                              ]
+                            },
+                            {
+                              "type": "string",
+                              "enum": [
+                                "ruined"
+                              ]
+                            }
+                          ]
+                        },
+                        "vegetation": {
+                          "description": "Nivel de vegetación",
+                          "anyOf": [
+                            {
+                              "type": "string",
+                              "enum": [
+                                "none"
+                              ]
+                            },
+                            {
+                              "type": "string",
+                              "enum": [
+                                "low"
+                              ]
+                            },
+                            {
+                              "type": "string",
+                              "enum": [
+                                "medium"
+                              ]
+                            },
+                            {
+                              "type": "string",
+                              "enum": [
+                                "high"
+                              ]
+                            },
+                            {
+                              "type": "string",
+                              "enum": [
+                                "overgrown"
+                              ]
+                            }
+                          ]
+                        },
+                        "risk": {
+                          "description": "Nivel de riesgo",
+                          "anyOf": [
+                            {
+                              "type": "string",
+                              "enum": [
+                                "low"
+                              ]
+                            },
+                            {
+                              "type": "string",
+                              "enum": [
+                                "medium"
+                              ]
+                            },
+                            {
+                              "type": "string",
+                              "enum": [
+                                "high"
+                              ]
+                            },
+                            {
+                              "type": "string",
+                              "enum": [
+                                "extreme"
+                              ]
+                            }
+                          ]
+                        }
+                      }
+                    },
+                    "safety": {
+                      "type": "object",
+                      "required": [
+                        "sensitive",
+                        "sensitiveReason",
+                        "publicAccess"
+                      ],
+                      "properties": {
+                        "sensitive": {
+                          "type": "boolean"
+                        },
+                        "sensitiveReason": {
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "publicAccess": {
+                          "description": "Se puede interactuar desde el espacio público",
+                          "type": "boolean"
+                        }
+                      }
+                    },
+                    "createdAt": {
+                      "format": "date-time",
+                      "type": "string"
+                    },
+                    "updatedAt": {
+                      "format": "date-time",
+                      "type": "string"
+                    },
+                    "updatedBy": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "error",
+                    "message"
+                  ],
+                  "properties": {
+                    "error": {
+                      "description": "Código estable de error",
+                      "type": "string"
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "error",
+                    "message"
+                  ],
+                  "properties": {
+                    "error": {
+                      "description": "Código estable de error",
+                      "type": "string"
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "error",
+                    "message"
+                  ],
+                  "properties": {
+                    "error": {
+                      "description": "Código estable de error",
+                      "type": "string"
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "error",
+                    "message"
+                  ],
+                  "properties": {
+                    "error": {
+                      "description": "Código estable de error",
+                      "type": "string"
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/world/locations/{id}/audit": {
+      "get": {
+        "summary": "Historial de cambios de una ubicación",
+        "tags": [
+          "world"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            },
+            "in": "path",
+            "name": "id",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "entries"
+                  ],
+                  "properties": {
+                    "entries": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "required": [
+                          "id",
+                          "locationId",
+                          "actor",
+                          "action",
+                          "changes",
+                          "at"
+                        ],
+                        "properties": {
+                          "id": {
+                            "type": "string"
+                          },
+                          "locationId": {
+                            "format": "uuid",
+                            "type": "string"
+                          },
+                          "actor": {
+                            "type": "string"
+                          },
+                          "action": {
+                            "type": "string"
+                          },
+                          "changes": {
+                            "type": "object",
+                            "additionalProperties": {
+                              "type": "object",
+                              "required": [
+                                "from",
+                                "to"
+                              ],
+                              "properties": {
+                                "from": {},
+                                "to": {}
+                              }
+                            }
+                          },
+                          "at": {
+                            "format": "date-time",
+                            "type": "string"
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/world/osm-features": {
+      "get": {
+        "summary": "Elementos OSM reales (sin capa ficticia) en un bbox",
+        "tags": [
+          "world"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "pattern": "^-?\\d+(\\.\\d+)?,-?\\d+(\\.\\d+)?,-?\\d+(\\.\\d+)?,-?\\d+(\\.\\d+)?$",
+              "type": "string"
+            },
+            "in": "query",
+            "name": "bbox",
+            "required": true,
+            "description": "minLon,minLat,maxLon,maxLat (WGS84)"
+          },
+          {
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "enum": [
+                    "building"
+                  ]
+                },
+                {
+                  "type": "string",
+                  "enum": [
+                    "poi"
+                  ]
+                },
+                {
+                  "type": "string",
+                  "enum": [
+                    "park"
+                  ]
+                },
+                {
+                  "type": "string",
+                  "enum": [
+                    "road"
+                  ]
+                },
+                {
+                  "type": "string",
+                  "enum": [
+                    "railway"
+                  ]
+                },
+                {
+                  "type": "string",
+                  "enum": [
+                    "water"
+                  ]
+                },
+                {
+                  "type": "string",
+                  "enum": [
+                    "landuse"
+                  ]
+                }
+              ]
+            },
+            "in": "query",
+            "name": "kind",
+            "required": false
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "type",
+                    "features",
+                    "truncated"
+                  ],
+                  "properties": {
+                    "type": {
+                      "type": "string",
+                      "enum": [
+                        "FeatureCollection"
+                      ]
+                    },
+                    "features": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "required": [
+                          "type",
+                          "id",
+                          "geometry",
+                          "properties"
+                        ],
+                        "properties": {
+                          "type": {
+                            "type": "string",
+                            "enum": [
+                              "Feature"
+                            ]
+                          },
+                          "id": {
+                            "description": "osmType/osmId",
+                            "type": "string"
+                          },
+                          "geometry": {
+                            "type": "object",
+                            "required": [
+                              "type",
+                              "coordinates"
+                            ],
+                            "properties": {
+                              "type": {
+                                "type": "string"
+                              },
+                              "coordinates": {}
+                            }
+                          },
+                          "properties": {
+                            "type": "object",
+                            "required": [
+                              "osmType",
+                              "osmId",
+                              "kind",
+                              "name",
+                              "tags"
+                            ],
+                            "properties": {
+                              "osmType": {
+                                "anyOf": [
+                                  {
+                                    "type": "string",
+                                    "enum": [
+                                      "node"
+                                    ]
+                                  },
+                                  {
+                                    "type": "string",
+                                    "enum": [
+                                      "way"
+                                    ]
+                                  },
+                                  {
+                                    "type": "string",
+                                    "enum": [
+                                      "relation"
+                                    ]
+                                  }
+                                ]
+                              },
+                              "osmId": {
+                                "type": "string"
+                              },
+                              "kind": {
+                                "anyOf": [
+                                  {
+                                    "type": "string",
+                                    "enum": [
+                                      "building"
+                                    ]
+                                  },
+                                  {
+                                    "type": "string",
+                                    "enum": [
+                                      "poi"
+                                    ]
+                                  },
+                                  {
+                                    "type": "string",
+                                    "enum": [
+                                      "park"
+                                    ]
+                                  },
+                                  {
+                                    "type": "string",
+                                    "enum": [
+                                      "road"
+                                    ]
+                                  },
+                                  {
+                                    "type": "string",
+                                    "enum": [
+                                      "railway"
+                                    ]
+                                  },
+                                  {
+                                    "type": "string",
+                                    "enum": [
+                                      "water"
+                                    ]
+                                  },
+                                  {
+                                    "type": "string",
+                                    "enum": [
+                                      "landuse"
+                                    ]
+                                  }
+                                ]
+                              },
+                              "name": {
+                                "anyOf": [
+                                  {
+                                    "type": "string"
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
+                              },
+                              "tags": {
+                                "type": "object",
+                                "additionalProperties": {
+                                  "type": "string"
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    },
+                    "truncated": {
+                      "type": "boolean"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "error",
+                    "message"
+                  ],
+                  "properties": {
+                    "error": {
+                      "description": "Código estable de error",
+                      "type": "string"
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}
