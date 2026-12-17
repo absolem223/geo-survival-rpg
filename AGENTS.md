@@ -12,3 +12,4 @@
 9. No agregues dependencias ni infraestructura (Redis, colas, microservicios) sin una decisión en `docs/DECISIONS.md`.
 10. Documentá decisiones en `docs/DECISIONS.md` y cambios visibles en `CHANGELOG.md`.
 11. No modifiques el GDD ni amplíes el alcance sin aprobación.
+12. Estado actual y traspaso de trabajo: `docs/HANDOFF-ANTIGRAVITY.md`.
