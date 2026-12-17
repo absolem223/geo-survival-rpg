@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.2.0 — TASK 02: cliente Android
+
+- `apps/mobile`: Expo SDK 58 / React Native 0.88 / MapLibre RN 11.5 con nuestras PMTiles y el estilo compartido.
+- GPS solo en primer plano con explicación previa, marcador pixel art, radio de precisión, centrar y seguir; manejo de
+  permiso negado o bloqueado, ubicación apagada, sin señal y fuera de La Plata. La posición no sale del teléfono.
+- Ubicaciones ficticias desde la API (por celdas de grilla z14) y panel de detalle con los datos reales del contrato.
+- HUD pixel art y navegación inferior (solo Mapa activo).
+- `@game/map-style`: estilo v2 (chapa oxidada, hormigón, asfalto, arbolado de vereda), sprite del jugador,
+  codificador PNG y script `sprites` para exportar el pixel art. Test de validez del estilo.
+- Regla de dependency-cruiser: la app móvil no importa módulos del servidor.
+
 ## 0.1.0 — TASK 01: prototipo del mundo de La Plata
 
 - Monorepo pnpm con TypeScript estricto, módulos `world` (M03) e `identity` (M01, solo desarrollo).

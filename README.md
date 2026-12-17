@@ -1,8 +1,10 @@
-# Geo Survival RPG — prototipo TASK 01: el mundo de La Plata
+# Geo Survival RPG — prototipos TASK 01 y TASK 02: el mundo de La Plata
 
 Prototipo técnico de la base geográfica del juego: La Plata real (OpenStreetMap) servida desde teselas propias, con una
-capa ficticia editable desde un admin web y persistida en PostgreSQL/PostGIS. **No es el juego**: no hay login de Google,
-personajes, inventario, combate ni GPS de jugadores (ver `docs/ROADMAP.md`).
+capa ficticia editable desde un admin web y persistida en PostgreSQL/PostGIS (TASK 01), y un primer cliente Android con
+el mapa, GPS real en primer plano y las ubicaciones del juego (TASK 02, ver [`apps/mobile/README.md`](apps/mobile/README.md)).
+**No es el juego completo**: no hay login de Google, personajes, inventario, combate ni posiciones de jugadores en el
+servidor (ver `docs/ROADMAP.md`).
 
 ## Qué corre
 
@@ -69,13 +71,17 @@ pnpm typecheck
 pnpm lint:boundaries      # límites entre módulos (dependency-cruiser)
 pnpm openapi              # regenera packages/contracts/openapi/openapi.json
 pnpm dev:admin            # Vite en :5173, usa el gateway de :8080 para API y teselas
+pnpm --filter @game/mobile test   # tests de la app Android (Jest)
 ```
+
+La app Android tiene su propia guía de compilación e instalación en [`apps/mobile/README.md`](apps/mobile/README.md).
 
 ## Estructura
 
 ```text
 apps/server        Fastify: arranque, health, registro de módulos, CLIs de migración y seed
 apps/admin-web     Admin del mundo (M14 UI mínima)
+apps/mobile        Cliente Android (Expo + React Native + MapLibre), TASK 02
 modules/world      M03 World & Geospatial: capa ficticia, reglas de seguridad, auditoría
 modules/identity   M01 Identity, SOLO autenticación de desarrollo por token
 packages/contracts Esquemas TypeBox compartidos + OpenAPI generado

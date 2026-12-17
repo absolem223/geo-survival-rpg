@@ -33,6 +33,22 @@ export const palette = {
   danger: '#b5452f',
   safe: '#6fa84a',
   protected: '#5d8fb0',
+  // v2 (referencias 2026-12-17): óxido, hormigón gastado y vegetación que invade la ciudad
+  rust: '#7a3f24',
+  rustLight: '#a35a32',
+  rustDark: '#4e2a1a',
+  concrete: '#77715f',
+  concreteLight: '#948c75',
+  concreteDark: '#4f4a3d',
+  asphalt: '#4a4740',
+  asphaltLight: '#5d5a50',
+  sidewalk: '#87806b',
+  leaf: '#3f6b2a',
+  leafLight: '#6e9a3e',
+  leafDark: '#24401b',
+  trunk: '#4a3422',
+  flower: '#b0465a',
+  glow: '#7fd35a',
 } as const;
 
 export type PaletteKey = keyof typeof palette;
