@@ -22,7 +22,9 @@ export function BottomNav({ bottomInset }: { bottomInset: number }) {
           accessibilityState={{ selected: item.id === 'map', disabled: !item.enabled }}
           style={[styles.item, item.id === 'map' && styles.selected, !item.enabled && styles.disabled]}
         >
-          <View style={[styles.glyph, { backgroundColor: item.enabled ? palette.gold : palette.roadPath }]} />
+          <View style={[styles.glyphOuter, { borderColor: item.enabled ? palette.gold : palette.roadPath }]}>
+            <View style={[styles.glyphInner, { backgroundColor: item.enabled ? palette.gold : palette.roadPath }]} />
+          </View>
           <Text style={[styles.label, item.enabled && styles.labelOn]} numberOfLines={1} adjustsFontSizeToFit>
             {item.label}
           </Text>
@@ -35,11 +37,12 @@ export function BottomNav({ bottomInset }: { bottomInset: number }) {
 
 const styles = StyleSheet.create({
   bar: { flexDirection: 'row', backgroundColor: palette.void, borderTopWidth: 2, borderTopColor: palette.goldDim, paddingTop: 6 },
-  item: { flex: 1, alignItems: 'center', paddingVertical: 4, gap: 3 },
-  selected: { borderTopWidth: 2, borderTopColor: palette.gold, marginTop: -8, paddingTop: 10 },
-  disabled: { opacity: 0.45 },
-  glyph: { width: 10, height: 10 },
-  label: { fontFamily: mono, fontSize: 9, color: palette.textDim, letterSpacing: 0.5 },
+  item: { flex: 1, alignItems: 'center', paddingVertical: 5, gap: 3 },
+  selected: { borderTopWidth: 3, borderTopColor: palette.gold, backgroundColor: '#262514', marginTop: -8, paddingTop: 10 },
+  disabled: { opacity: 0.6 },
+  glyphOuter: { width: 12, height: 12, borderWidth: 1, alignItems: 'center', justifyContent: 'center' },
+  glyphInner: { width: 6, height: 6 },
+  label: { fontFamily: mono, fontSize: 10, color: palette.textDim, letterSpacing: 0.5 },
   labelOn: { color: palette.gold, fontWeight: 'bold' },
-  soon: { fontFamily: mono, fontSize: 7, color: palette.roadMinor },
+  soon: { fontFamily: mono, fontSize: 8, color: palette.textDim },
 });

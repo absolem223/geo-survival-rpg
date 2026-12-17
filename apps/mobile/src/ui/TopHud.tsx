@@ -18,10 +18,11 @@ export function TopHud({ zone, location }: { zone: string; location: LocationSta
   const ok = location.status === 'tracking' && !location.degraded;
   const weak = location.status === 'tracking' && location.degraded;
   const acc = location.fix?.accuracy;
+  const statusColor = ok ? palette.safe : weak ? palette.gold : palette.danger;
   return (
-    <View style={[pixel.panel, styles.bar]} testID="top-hud">
+    <View style={[pixel.panel, pixel.shadow, styles.bar]} testID="top-hud">
       <View style={styles.avatar}>
-        <Sprite id="player" size={36} />
+        <Sprite id="player" size={38} />
       </View>
       <View style={styles.info}>
         <Text style={styles.name} numberOfLines={1}>
@@ -32,10 +33,12 @@ export function TopHud({ zone, location }: { zone: string; location: LocationSta
         </Text>
       </View>
       <View style={styles.gps} accessibilityLabel={`Estado del GPS: ${GPS_LABEL[location.status]}`}>
-        <View style={[styles.dot, { backgroundColor: ok ? palette.safe : weak ? palette.gold : palette.danger }]} />
-        <Text style={styles.gpsText} testID="gps-status">
-          {weak ? 'SEÑAL DÉBIL' : GPS_LABEL[location.status]}
-        </Text>
+        <View style={[styles.gpsBadge, { borderColor: statusColor }]}>
+          <View style={[styles.dot, { backgroundColor: statusColor }]} />
+          <Text style={[styles.gpsText, { color: statusColor }]} testID="gps-status">
+            {weak ? 'SEÑAL DÉBIL' : GPS_LABEL[location.status]}
+          </Text>
+        </View>
         {location.status === 'tracking' && acc != null ? <Text style={styles.acc}>±{Math.round(acc)} m</Text> : null}
       </View>
     </View>
@@ -43,13 +46,14 @@ export function TopHud({ zone, location }: { zone: string; location: LocationSta
 }
 
 const styles = StyleSheet.create({
-  bar: { flexDirection: 'row', alignItems: 'center', padding: 6, gap: 8 },
-  avatar: { width: 44, height: 44, borderWidth: 2, borderColor: palette.gold, backgroundColor: palette.park, alignItems: 'center', justifyContent: 'center' },
-  info: { flex: 1, minWidth: 0 },
+  bar: { flexDirection: 'row', alignItems: 'center', padding: 8, gap: 10 },
+  avatar: { width: 46, height: 46, borderWidth: 2, borderColor: palette.gold, backgroundColor: palette.park, alignItems: 'center', justifyContent: 'center' },
+  info: { flex: 1, minWidth: 0, gap: 2 },
   name: { fontFamily: mono, color: palette.gold, fontWeight: 'bold', fontSize: 13, letterSpacing: 1 },
-  zone: { fontFamily: mono, color: palette.text, fontSize: 12 },
-  gps: { alignItems: 'flex-end' },
-  dot: { width: 8, height: 8, marginBottom: 2 },
-  gpsText: { fontFamily: mono, color: palette.textDim, fontSize: 10, letterSpacing: 1 },
-  acc: { fontFamily: mono, color: palette.textDim, fontSize: 10 },
+  zone: { fontFamily: mono, color: palette.text, fontSize: 13 },
+  gps: { alignItems: 'flex-end', gap: 3 },
+  gpsBadge: { flexDirection: 'row', alignItems: 'center', gap: 5, borderWidth: 1, paddingHorizontal: 6, paddingVertical: 2, backgroundColor: '#14150e' },
+  dot: { width: 7, height: 7 },
+  gpsText: { fontFamily: mono, fontSize: 10, fontWeight: 'bold', letterSpacing: 0.8 },
+  acc: { fontFamily: mono, color: palette.text, fontSize: 10 },
 });
