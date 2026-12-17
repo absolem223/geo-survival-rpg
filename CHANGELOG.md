@@ -10,3 +10,6 @@
 - Pipeline OSM: recorte con osmium, importación con osm2pgsql (flex), teselas PMTiles con Planetiler.
 - Admin web con MapLibre, estilo pixel solarpunk, panel de edición e historial.
 - Docker Compose (db, migrate, api, admin, caddy) con health checks.
+- Mapa: los íconos genéricos ("Punto de referencia") solo aparecen desde zoom 17,5 y sin etiqueta hasta zoom 18.
+- `docker-compose.override.yml` (local, no versionado) toma el puerto del proxy de `HTTPS_PROXY_PORT`.
+- Informe técnico en `docs/TASK01_REPORT.md` y capturas en `docs/screenshots/`.

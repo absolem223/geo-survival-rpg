@@ -94,12 +94,22 @@ export function MapView({ selectedId, refreshKey, onSelect, onStatus, onLoaded, 
         id: 'game-icons',
         type: 'symbol',
         source: GAME_SOURCE,
+        // Los "landmark" genéricos son mayoría (edificios con nombre sin otra señal):
+        // solo aparecen muy cerca para no tapar el mapa. El resto, desde zoom 14.
         layout: {
-          'icon-image': ['concat', 'icon-', ['get', 'category']],
+          'icon-image': [
+            'step', ['zoom'],
+            ['case', ['==', ['get', 'category'], 'landmark'], '', ['concat', 'icon-', ['get', 'category']]],
+            17.5, ['concat', 'icon-', ['get', 'category']],
+          ],
           'icon-size': 1,
           'icon-allow-overlap': false,
           'symbol-sort-key': ['match', ['get', 'category'], 'historic_structure', 0, 'transit_hub', 1, 'natural_resource_area', 2, 10],
-          'text-field': ['step', ['zoom'], '', 16, ['get', 'fictionName']],
+          'text-field': [
+            'step', ['zoom'], '',
+            16, ['case', ['==', ['get', 'category'], 'landmark'], '', ['get', 'fictionName']],
+            18, ['get', 'fictionName'],
+          ],
           'text-font': ['Noto Sans Bold'],
           'text-size': 11,
           'text-offset': [0, 1.9],
