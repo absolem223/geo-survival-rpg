@@ -13,6 +13,7 @@
 - Fix de arranque en `apps/mobile/metro.config.js`: fuerza la entrada CJS de `@sinclair/typebox` para evitar que `var Object = _Object_` pise al `Object` global al transpilar ESM→CJS en Metro (`test/metroConfig.test.ts`).
 - Pulido visual en `TopHud`, `BottomNav` y `MapControls` (insignia de estado GPS, contraste, tamaños legibles y sombras pixel).
 - Informe técnico en `docs/TASK02_REPORT.md` y capturas del emulador en `docs/screenshots/mobile/`.
+- Visión de producto y diseño del juego ("Érase una vez en La Plata") en `ODD.md` y `docs/GAME_DESIGN.md` (solo documentación).
 
 ## 0.1.0 — TASK 01: prototipo del mundo de La Plata
 
