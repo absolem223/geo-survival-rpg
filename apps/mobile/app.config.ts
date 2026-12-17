@@ -38,12 +38,19 @@ const config: ExpoConfig = {
       },
     ],
     '@maplibre/maplibre-react-native',
+    // Prototipo: muestra en el teléfono el último error que cerró la app (ver plugins/with-crash-report.js).
+    './plugins/with-crash-report',
     [
       'expo-build-properties',
       {
         // Desarrollo: el backend local se sirve por HTTP (Caddy en :8080). En producción va HTTPS
         // y esto se apaga con GAME_ANDROID_CLEARTEXT=0.
-        android: { usesCleartextTraffic: process.env.GAME_ANDROID_CLEARTEXT !== '0' },
+        android: {
+          usesCleartextTraffic: process.env.GAME_ANDROID_CLEARTEXT !== '0',
+          // Sin R8 en el prototipo: descartar que el ofuscado rompa clases nativas (JNI) de MapLibre o RN.
+          enableMinifyInReleaseBuilds: false,
+          enableShrinkResourcesInReleaseBuilds: false,
+        },
       },
     ],
   ],

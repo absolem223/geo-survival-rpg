@@ -72,6 +72,9 @@ importers:
       expo-build-properties:
         specifier: ~58.0.12
         version: 58.0.12(expo@58.1.4)
+      expo-file-system:
+        specifier: ~58.0.18
+        version: 58.0.18(expo@58.1.4)(react-native@0.88.2(@babel/core@7.29.20)(@types/react@19.3.4)(react@19.3.0))
       expo-location:
         specifier: ~58.0.24
         version: 58.0.24(expo@58.1.4)(react-native@0.88.2(@babel/core@7.29.20)(@types/react@19.3.4)(react@19.3.0))(react@19.3.0)(typescript@5.9.3)
